@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node / dashboard
+node_modules/
+dashboard/frontend/dist/
+
+# Resultados de las pruebas de tiempos de respuesta y failover (RF-19, RS-07)
+scripts/response-time/results/
+results/

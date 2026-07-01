@@ -1,0 +1,8 @@
+{
+  "profile": "wan-high-latency",
+  "description": "Enlace WAN con latencia alta y jitter (ej. conexión intercontinental)",
+  "delay_ms": 150,
+  "jitter_ms": 20,
+  "loss_percent": 0,
+  "rate_kbit": null
+}

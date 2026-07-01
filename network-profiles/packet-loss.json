@@ -1,0 +1,8 @@
+{
+  "profile": "packet-loss",
+  "description": "Enlace inestable con pérdida de paquetes (ej. red inalámbrica congestionada)",
+  "delay_ms": 60,
+  "jitter_ms": 15,
+  "loss_percent": 5,
+  "rate_kbit": null
+}

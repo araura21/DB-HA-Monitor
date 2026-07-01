@@ -1,0 +1,7 @@
+-- Data Pump: envía el trail local hacia el nodo Slave a través de la red de replicación (RF-05, RF-17)
+EXTRACT epump
+USERIDALIAS ggadmin_master DOMAIN OracleGoldenGate
+RMTHOST goldengate-slave, MGRPORT 7809
+RMTTRAIL ./dirdat/rt
+PASSTHRU
+TABLE app_schema.*;

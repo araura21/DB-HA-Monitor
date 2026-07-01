@@ -1,0 +1,167 @@
+name: db-ha-monitor
+
+x-oracle-common: &oracle-common
+  environment:
+    ORACLE_PASSWORD: ${ORACLE_PASSWORD:-OraclePrototype123}
+    APP_USER: ${APP_USER:-app_schema}
+    APP_USER_PASSWORD: ${APP_USER_PASSWORD:-AppSchema123}
+    ORACLE_DATABASE: ${ORACLE_DATABASE:-HADB}
+  healthcheck:
+    test: ["CMD", "healthcheck.sh"]
+    interval: 15s
+    timeout: 10s
+    retries: 10
+    start_period: 5m
+
+services:
+  # ---------------------------------------------------------------------
+  # Nodo principal (Master) - RF-01, RF-03, RF-04
+  # ---------------------------------------------------------------------
+  oracle-master:
+    <<: *oracle-common
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle-master
+    hostname: oracle-master
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-master-data:/opt/oracle/oradata
+      - ./oracle/master/init:/container-entrypoint-initdb.d
+    networks:
+      - replication-net
+    cap_add:
+      - NET_ADMIN # requerido para que el sidecar de red comparta este namespace (ver network-tools-master)
+
+  # ---------------------------------------------------------------------
+  # Nodo réplica (Slave) - RF-01, RF-03, RF-04
+  # ---------------------------------------------------------------------
+  oracle-slave:
+    <<: *oracle-common
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle-slave
+    hostname: oracle-slave
+    ports:
+      - "1522:1521"
+    volumes:
+      - oracle-slave-data:/opt/oracle/oradata
+      - ./oracle/slave/init:/container-entrypoint-initdb.d
+    networks:
+      - replication-net
+    cap_add:
+      - NET_ADMIN
+
+  # ---------------------------------------------------------------------
+  # Oracle GoldenGate - captura/propagación Master -> Slave - RF-02
+  # Requiere docker login container-registry.oracle.com (licencia Oracle)
+  # ---------------------------------------------------------------------
+  goldengate-master:
+    image: container-registry.oracle.com/goldengate/goldengate:21.3.0.0.0
+    container_name: goldengate-master
+    hostname: goldengate-master
+    depends_on:
+      oracle-master:
+        condition: service_healthy
+    environment:
+      OGG_ADMIN_PWD: ${OGG_ADMIN_PWD:-OggAdmin123}
+      DB_HOST: oracle-master
+      DB_SERVICE: ${ORACLE_DATABASE:-HADB}
+    ports:
+      - "9013:9013" # consola administrativa (Extract/Pump)
+    volumes:
+      - ./goldengate/master/dirprm:/u02/deployments/ogg/dirprm
+      - goldengate-master-data:/u02/deployments/ogg
+    networks:
+      - replication-net
+
+  goldengate-slave:
+    image: container-registry.oracle.com/goldengate/goldengate:21.3.0.0.0
+    container_name: goldengate-slave
+    hostname: goldengate-slave
+    depends_on:
+      oracle-slave:
+        condition: service_healthy
+    environment:
+      OGG_ADMIN_PWD: ${OGG_ADMIN_PWD:-OggAdmin123}
+      DB_HOST: oracle-slave
+      DB_SERVICE: ${ORACLE_DATABASE:-HADB}
+    ports:
+      - "9014:9013" # consola administrativa (Replicat)
+    volumes:
+      - ./goldengate/slave/dirprm:/u02/deployments/ogg/dirprm
+      - goldengate-slave-data:/u02/deployments/ogg
+    networks:
+      - replication-net
+
+  # ---------------------------------------------------------------------
+  # Sidecars de simulación de red - RF-05, RF-17
+  # Comparten el namespace de red del nodo objetivo (network_mode: service:*)
+  # para poder aplicar tc/netem sobre su interfaz sin afectar al resto del host.
+  # ---------------------------------------------------------------------
+  network-tools-master:
+    image: nicolaka/netshoot
+    container_name: network-tools-master
+    network_mode: "service:oracle-master"
+    cap_add:
+      - NET_ADMIN
+    command: sleep infinity
+    depends_on:
+      - oracle-master
+
+  network-tools-slave:
+    image: nicolaka/netshoot
+    container_name: network-tools-slave
+    network_mode: "service:oracle-slave"
+    cap_add:
+      - NET_ADMIN
+    command: sleep infinity
+    depends_on:
+      - oracle-slave
+
+  # ---------------------------------------------------------------------
+  # Dashboard - RF-10 a RF-16
+  # ---------------------------------------------------------------------
+  dashboard-backend:
+    build: ./dashboard/backend
+    container_name: dashboard-backend
+    environment:
+      PORT: 4000
+      MOCK_MODE: ${MOCK_MODE:-true} # true = sirve datos simulados sin depender de Oracle levantado
+      ORACLE_MASTER_CONNECT: oracle-master:1521/${ORACLE_DATABASE:-HADB}
+      ORACLE_SLAVE_CONNECT: oracle-slave:1521/${ORACLE_DATABASE:-HADB}
+      APP_USER: ${APP_USER:-app_schema}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:-AppSchema123}
+      DASHBOARD_USER: ${DASHBOARD_USER:-admin}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-admin123}
+    ports:
+      - "4000:4000"
+    networks:
+      - replication-net
+      - public-net
+    volumes:
+      - ./scripts/response-time/results:/app/results:ro
+
+  dashboard-frontend:
+    build: ./dashboard/frontend
+    container_name: dashboard-frontend
+    environment:
+      VITE_API_URL: http://localhost:4000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - dashboard-backend
+    networks:
+      - public-net
+
+networks:
+  replication-net:
+    driver: bridge
+    name: ha-replication-net
+  public-net:
+    driver: bridge
+    name: ha-dashboard-net
+
+volumes:
+  oracle-master-data:
+  oracle-slave-data:
+  goldengate-master-data:
+  goldengate-slave-data:

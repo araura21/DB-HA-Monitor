@@ -1,0 +1,14 @@
+-- Extract: captura de cambios sobre el esquema complejo en el nodo Master (RF-02, RF-03)
+EXTRACT eext
+USERIDALIAS ggadmin_master DOMAIN OracleGoldenGate
+EXTTRAIL ./dirdat/lt
+GETUPDATEBEFORES
+TABLE app_schema.departments;
+TABLE app_schema.employees;
+TABLE app_schema.categories;
+TABLE app_schema.products;
+TABLE app_schema.warehouses;
+TABLE app_schema.inventory_stock;
+TABLE app_schema.customers;
+TABLE app_schema.orders;
+TABLE app_schema.order_items;

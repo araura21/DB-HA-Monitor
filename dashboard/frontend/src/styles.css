@@ -1,0 +1,284 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  background: #0f1520;
+  color: #e6e9ef;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #161d2b;
+  border-bottom: 1px solid #232c3d;
+}
+
+.app-header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.session-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.session-info button {
+  background: transparent;
+  border: 1px solid #3a4457;
+  color: #e6e9ef;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  background: #161d2b;
+  border-bottom: 1px solid #232c3d;
+}
+
+.tabs button {
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  color: #9aa4b8;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.tabs button.active {
+  color: #4f8cff;
+  border-bottom: 2px solid #4f8cff;
+}
+
+.app-main {
+  padding: 24px;
+  flex: 1;
+}
+
+.card {
+  background: #161d2b;
+  border: 1px solid #232c3d;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card h3 {
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #232c3d;
+  font-size: 14px;
+}
+
+.search-input {
+  background: #0f1520;
+  border: 1px solid #3a4457;
+  color: #e6e9ef;
+  padding: 6px 10px;
+  border-radius: 6px;
+  min-width: 260px;
+}
+
+.range-selector button {
+  background: transparent;
+  border: 1px solid #3a4457;
+  color: #9aa4b8;
+  padding: 4px 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.range-selector button.active {
+  background: #4f8cff;
+  color: #fff;
+  border-color: #4f8cff;
+}
+
+.pill {
+  background: #232c3d;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.muted {
+  color: #9aa4b8;
+  font-size: 13px;
+}
+
+.error-text {
+  color: #e5484d;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.profile-card {
+  background: #0f1520;
+  border: 1px solid #232c3d;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.profile-card.profile-active {
+  border-color: #4f8cff;
+}
+
+.profile-specs {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 13px;
+  color: #c4cad9;
+}
+
+.profile-card button {
+  width: 100%;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #3a4457;
+  background: transparent;
+  color: #e6e9ef;
+  cursor: pointer;
+}
+
+.profile-card button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.incident-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.incident {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #232c3d;
+  font-size: 14px;
+}
+
+.incident-type {
+  font-weight: 700;
+  min-width: 90px;
+}
+
+.incident-critical .incident-type {
+  color: #e5484d;
+}
+
+.incident-warning .incident-type {
+  color: #f5a623;
+}
+
+.incident-info .incident-type {
+  color: #4f8cff;
+}
+
+.incident-time {
+  margin-left: auto;
+  color: #9aa4b8;
+}
+
+.danger {
+  background: #e5484d;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.failover-banner {
+  background: #e5484d;
+  color: #fff;
+  text-align: center;
+  padding: 10px;
+  font-weight: 600;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-card {
+  background: #161d2b;
+  border: 1px solid #232c3d;
+  border-radius: 10px;
+  padding: 32px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-card input {
+  background: #0f1520;
+  border: 1px solid #3a4457;
+  color: #e6e9ef;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.login-card button {
+  margin-top: 12px;
+  background: #4f8cff;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}

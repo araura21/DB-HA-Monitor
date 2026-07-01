@@ -1,0 +1,8 @@
+{
+  "profile": "limited-bandwidth",
+  "description": "Enlace con ancho de banda restringido (ej. sucursal remota)",
+  "delay_ms": 40,
+  "jitter_ms": 5,
+  "loss_percent": 0,
+  "rate_kbit": 512
+}

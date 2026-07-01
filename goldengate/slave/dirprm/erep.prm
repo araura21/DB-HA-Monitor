@@ -1,0 +1,6 @@
+-- Replicat: aplica en el Slave los cambios capturados en el Master (RF-02, RF-03)
+REPLICAT erep
+USERIDALIAS ggadmin_slave DOMAIN OracleGoldenGate
+ASSUMETARGETDEFS
+DISCARDFILE ./dirrpt/erep_discard.txt, PURGE
+MAP app_schema.*, TARGET app_schema.*;
