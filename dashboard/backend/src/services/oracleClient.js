@@ -27,7 +27,28 @@ async function withConnection(config, fn) {
   }
 }
 
-export async function getInstancesFromDb() {
+// Compartir solo lecturas simultáneas del mismo proceso. Una consulta lenta
+// no debe bloquear el siguiente ciclo de sondeo del panel (cada 3 segundos).
+const pending = new Map();
+const MAX_JOIN_MS = 1000;
+
+function shareRead(key, read) {
+  const now = performance.now();
+  const current = pending.get(key);
+  if (current && now - current.started < MAX_JOIN_MS) return current.promise;
+
+  const promise = read().finally(() => {
+    if (pending.get(key)?.promise === promise) pending.delete(key);
+  });
+  pending.set(key, { started: now, promise });
+  return promise;
+}
+
+export function getInstancesFromDb() {
+  return shareRead("instances", readInstances);
+}
+
+async function readInstances() {
   const [masterOk, slaveOk] = await Promise.all([
     withConnection(masterConfig, (c) => c.execute("SELECT 1 FROM dual")).then(() => true).catch(() => false),
     withConnection(slaveConfig, (c) => c.execute("SELECT 1 FROM dual")).then(() => true).catch(() => false),
@@ -39,6 +60,12 @@ export async function getInstancesFromDb() {
 }
 
 export async function getResponseTimeSeriesFromDb(networkProfile, limit = 30) {
+  const read = () => readSeries(networkProfile, limit);
+  if (typeof networkProfile !== "string" || !Number.isInteger(limit)) return read();
+  return shareRead(JSON.stringify([networkProfile, limit]), read);
+}
+
+async function readSeries(networkProfile, limit) {
   return withConnection(masterConfig, async (connection) => {
     const result = await connection.execute(
       `SELECT * FROM (
